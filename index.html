@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Flowday</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E8280B;--red-dim:rgba(232,40,11,0.12);--red-border:rgba(232,40,11,0.35);--bg:#000;--bg2:#111;--bg3:#1A1A1A;--bg4:#242424;--bg5:#2E2E2E;--text:#FFF;--t2:#888;--t3:#444;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--bebas:'Bebas Neue',sans-serif;--sans:'DM Sans',sans-serif;--nav:68px}
+[data-theme="light"]{--bg:#F2F2F0;--bg2:#FFF;--bg3:#EBEBEA;--bg4:#E0E0DE;--bg5:#D5D5D3;--text:#111;--t2:#666;--t3:#AAA;--border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.13)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden;transition:background .3s,color .3s}
+.app{display:flex;flex-direction:column;height:100vh;max-width:430px;margin:0 auto;background:var(--bg);position:relative}
+.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(var(--nav)+8px)}
+.screen.active{display:flex;flex-direction:column}
+.screen::-webkit-scrollbar{display:none}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--nav);background:rgba(0,0,0,.96);backdrop-filter:blur(24px);border-top:.5px solid var(--border2);display:flex;align-items:flex-start;padding-top:10px;z-index:100}
+[data-theme="light"] nav{background:rgba(255,255,255,.96)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;background:none;border:none;color:var(--t3);font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.3px;transition:color .2s;padding:0}
+.nb.active{color:var(--text)}.nb.active .ndot{background:var(--red)}
+.ni{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.ndot{width:4px;height:4px;border-radius:50%;background:transparent;margin-top:1px;transition:background .2s}
+.ph{padding:18px 20px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.pt{font-family:var(--bebas);font-size:34px;letter-spacing:1px;line-height:1}
+.ps{font-size:12px;color:var(--t2);margin-top:3px}
+.pact{background:var(--bg3);border:.5px solid var(--border2);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:12px;font-weight:500;padding:8px 13px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s;white-space:nowrap}
+.pact:hover{background:var(--bg4)}
+.iact{background:var(--bg3);border:.5px solid var(--border2);border-radius:10px;color:var(--text);width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
+.iact:hover{background:var(--bg4)}
+.ract{background:var(--red);border:none;border-radius:10px;color:#fff;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .15s}
+.ract:hover{opacity:.85}
+.bp{background:var(--text);color:var(--bg);border:none;border-radius:13px;padding:12px 24px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .15s}
+.bp:hover{opacity:.88}.bp.red{background:var(--red);color:#fff}
+.bs{background:var(--bg3);color:var(--text);border:.5px solid var(--border2);border-radius:12px;padding:10px 16px;font-family:var(--sans);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.bs:hover{background:var(--bg4)}
+.tog{display:flex;margin:14px 20px 0;background:var(--bg2);border-radius:12px;padding:3px;border:.5px solid var(--border)}
+.tb{flex:1;padding:8px;border-radius:9px;background:none;border:none;color:var(--t2);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.8px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.tb.active{background:var(--bg4);color:var(--text);border:.5px solid var(--border2)}
+.card{margin:12px 20px 0;background:var(--bg2);border:.5px solid var(--border);border-radius:16px;overflow:hidden}
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0}
+.sec-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--t2);text-transform:uppercase}
+.ib{background:none;border:none;color:var(--t2);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;transition:color .15s}
+.ib:hover{color:var(--text)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:50px 30px;color:var(--t2)}
+.ei{font-size:36px;opacity:.4}.et{font-size:13px;text-align:center;line-height:1.5}
+/* STREAK */
+.streak-wrap{display:flex;flex-direction:column;align-items:center;padding:28px 20px 16px}
+.sc{width:170px;height:170px;border-radius:50%;border:1.5px solid var(--border2);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle,rgba(232,40,11,.06) 0%,transparent 70%)}
+.sc::before{content:'';position:absolute;inset:6px;border-radius:50%;border:.5px solid var(--red-border)}
+.sc.pulse{animation:pulse .4s ease}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.sn{font-family:var(--bebas);font-size:82px;line-height:1;letter-spacing:-2px}
+.sl{font-size:10px;font-weight:700;letter-spacing:3px;color:var(--t2);text-transform:uppercase;margin-top:-4px}
+.sm{font-family:var(--bebas);font-size:20px;letter-spacing:1px;margin-top:16px}
+.sq{font-size:12px;color:var(--t2);text-align:center;font-style:italic;margin-top:6px;line-height:1.5;max-width:240px}
+.streak-meta{display:flex;gap:24px;margin-top:14px}
+.sstat{text-align:center}.sstat-n{font-family:var(--bebas);font-size:22px;color:var(--red)}.sstat-l{font-size:10px;color:var(--t2);letter-spacing:1px;text-transform:uppercase}
+/* HABITS */
+.hadd{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:background .15s}
+.hadd:hover{background:rgba(255,255,255,.02)}.hadd:hover .ac{background:var(--red-dim);border-color:var(--red-border);color:var(--red)}
+.ac{width:30px;height:30px;border-radius:50%;background:var(--bg3);border:.5px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--t2);font-size:18px;flex-shrink:0;transition:all .15s}
+.hal{font-size:14px;color:var(--t2)}
+.hi{display:flex;align-items:center;gap:11px;padding:12px 16px;border-top:.5px solid var(--border);transition:background .1s;position:relative;overflow:hidden}
+.hi:hover{background:rgba(255,255,255,.02)}
+.hc{width:25px;height:25px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer}
+.hc.on{background:var(--red);border-color:var(--red);animation:checkPop .3s ease}
+@keyframes checkPop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+.hc.on::after{content:'';width:7px;height:5px;border:2px solid #fff;border-top:none;border-right:none;transform:rotate(-45deg) translateY(-1px);display:block}
+.he{font-size:17px;width:22px;text-align:center}.hn{font-size:13px;flex:1;line-height:1.3}.hfr{font-size:10px;color:var(--t3)}
+.h-del{background:none;border:none;color:var(--t3);cursor:pointer;padding:5px;display:flex;align-items:center;transition:color .15s}
+.h-del:hover{color:var(--red)}
+/* MEDAL */
+.medal{margin:10px 20px 0;background:var(--bg2);border:.5px solid var(--border);border-radius:14px;padding:13px 15px}
+.mrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.mleft{display:flex;align-items:center;gap:7px}.mlabel{font-size:12px;font-weight:500}.mlabel span{color:var(--t2);font-weight:400}
+.mdays{font-size:11px;color:var(--t2)}.pbar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:var(--red);border-radius:2px;transition:width .5s}
+/* WEEK GRID */
+.week-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 0}
+.wn-btn{background:none;border:none;color:var(--t2);cursor:pointer;font-size:20px;padding:4px 8px;transition:color .15s}.wn-btn:hover{color:var(--text)}
+.wn-title{font-size:13px;font-weight:500}
+.week-grid{margin:10px 20px 0;background:var(--bg2);border:.5px solid var(--border);border-radius:16px;overflow:auto}
+.wg-head{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:.5px solid var(--border)}
+.wg-day{padding:8px 2px;text-align:center;border-right:.5px solid var(--border)}.wg-day:last-child{border-right:none}
+.wg-dn{font-size:8px;font-weight:700;letter-spacing:.8px;color:var(--t2);text-transform:uppercase}
+.wg-dd{font-size:16px;font-family:var(--bebas);letter-spacing:.5px;margin-top:1px}.wg-dd.tod{color:var(--red)}
+.wg-sc{font-size:8px;color:var(--t3);margin-top:1px}
+.wg-body{display:grid;grid-template-columns:repeat(7,1fr)}
+.wg-col{border-right:.5px solid var(--border);padding:5px 2px;min-height:40px}.wg-col:last-child{border-right:none}.wg-col.todc{background:rgba(232,40,11,.04)}
+.wg-hi{font-size:8px;color:var(--t2);padding:2px 3px;margin-bottom:2px;border-radius:3px;display:flex;align-items:center;gap:2px;overflow:hidden}.wg-hi.dw{color:var(--t3);text-decoration:line-through}.we2{font-size:9px}
+.perf-section{padding:14px 20px 0}.perf-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--t2);text-transform:uppercase;margin-bottom:10px}
+.perf-bars{display:flex;gap:4px;align-items:flex-end;height:56px}
+.pbw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pb2{width:100%;border-radius:3px 3px 0 0;background:var(--bg4);min-height:3px}.pb2.ab{background:var(--red)}
+.plb{font-size:8px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+/* STATS */
+.hab-stat{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:.5px solid var(--border)}
+.hs-bw{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}.hs-b{height:100%;background:var(--red);border-radius:2px}
+.hs-pct{font-size:10px;color:var(--t2);min-width:28px;text-align:right}
+/* CALENDAR */
+.cal-outer{overflow-x:auto;margin:10px 0 0}
+.cal-inner{min-width:500px}
+.cal-head{display:grid;grid-template-columns:44px repeat(7,1fr);border-bottom:.5px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:10}
+.cal-he{border-right:.5px solid var(--border)}
+.cal-hd{padding:7px 3px;text-align:center;border-right:.5px solid var(--border)}.cal-hd:last-child{border-right:none}
+.chdn{font-size:8px;font-weight:700;letter-spacing:.8px;color:var(--t2);text-transform:uppercase}
+.chdd{font-size:16px;font-family:var(--bebas)}.chdd.todc{width:26px;height:26px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:2px auto 0;font-size:14px}
+.cal-body{display:grid;grid-template-columns:44px repeat(7,1fr)}
+.cal-tlabel{height:48px;display:flex;align-items:flex-start;padding:3px 6px 0;font-size:9px;color:var(--t3);border-right:.5px solid var(--border);border-bottom:.5px solid var(--border)}
+.cal-dc{border-right:.5px solid var(--border);position:relative}.cal-dc:last-child{border-right:none}.cal-dc.todc{background:rgba(232,40,11,.03)}
+.cal-cell{height:48px;border-bottom:.5px solid var(--border)}
+.cal-ev{position:absolute;background:var(--red-dim);border:.5px solid var(--red-border);border-radius:5px;padding:2px 4px;font-size:8px;cursor:pointer;overflow:hidden;z-index:2}
+.cal-ev.done-ev{opacity:.4}
+/* METAS */
+.tabs-seg{display:flex;margin:14px 20px 0;background:var(--bg2);border:.5px solid var(--border);border-radius:11px;overflow:hidden}
+.tseg{flex:1;padding:10px;background:none;border:none;color:var(--t2);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.tseg.active{background:var(--text);color:var(--bg)}
+.iq{font-size:12px;color:var(--t3);font-style:italic;padding:8px 20px 0}
+.meta-card{margin:10px 20px 0;background:var(--bg2);border:.5px solid var(--border);border-radius:14px;padding:15px;position:relative}
+.meta-card.done{border-color:var(--red-border);background:var(--red-dim)}
+.meta-name{font-size:14px;font-weight:500;margin-bottom:5px}.meta-prazo{font-size:11px;color:var(--t2);margin-bottom:10px}
+.meta-pct{font-size:10px;color:var(--t3);margin-top:4px}.meta-slider{width:100%;accent-color:var(--red);cursor:pointer;margin-top:6px}
+.meta-done-badge{position:absolute;top:12px;right:12px;font-size:18px}
+/* TREINOS */
+.ttabs{display:flex;margin:14px 20px 0;gap:8px}
+.ttab{flex:1;padding:10px;background:var(--bg3);border:.5px solid var(--border2);border-radius:12px;color:var(--t2);font-family:var(--sans);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px;border:none}
+.ttab.active{background:var(--bg4);color:var(--text)}
+.tacts{display:flex;gap:8px;margin:10px 20px 0}
+.tcard{margin:10px 20px 0;background:var(--bg2);border:.5px solid var(--border);border-radius:15px;padding:15px}
+.thead2{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px}
+.tname{font-size:14px;font-weight:600}.tsub{font-size:11px;color:var(--t3);font-style:italic;margin-top:2px}
+.btn-ini{width:100%;padding:12px;background:var(--text);color:var(--bg);border:none;border-radius:11px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;transition:opacity .15s;margin-top:10px}
+.btn-ini:hover{opacity:.88}
+.ex-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:.5px solid var(--border)}
+.ex-name{flex:1;font-size:12px}.ex-detail{font-size:10px;color:var(--t2)}
+/* DIETA */
+.day-tabs{display:flex;padding:12px 20px 0;gap:6px;overflow-x:auto}.day-tabs::-webkit-scrollbar{display:none}
+.dt{padding:7px 12px;background:var(--bg3);border:.5px solid var(--border);border-radius:20px;font-size:11px;font-weight:600;color:var(--t2);cursor:pointer;white-space:nowrap;transition:all .2s;font-family:var(--sans);border:none}
+.dt.active{background:var(--red);color:#fff}
+.diet-section{padding:10px 20px 0}
+.diet-date{font-size:11px;font-weight:700;color:var(--text);letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.diet-btn{width:100%;padding:13px;background:var(--bg2);border:.5px solid var(--border);border-radius:12px;font-family:var(--sans);font-size:13px;color:var(--t2);cursor:pointer;text-align:center;margin-bottom:8px;transition:background .15s}
+.diet-btn:hover{background:var(--bg3)}
+.meal-card{background:var(--bg3);border:.5px solid var(--border);border-radius:11px;padding:11px 13px;margin-bottom:8px}
+.meal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.meal-name{font-size:13px;font-weight:500}.meal-kcal{font-size:11px;color:var(--red);font-weight:600}
+.meal-macros{font-size:10px;color:var(--t2)}
+.meal-del{background:none;border:none;color:var(--t3);cursor:pointer;padding:2px;font-size:14px;transition:color .15s}.meal-del:hover{color:var(--red)}
+.diet-total{background:var(--red-dim);border:.5px solid var(--red-border);border-radius:10px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.diet-total-n{font-family:var(--bebas);font-size:24px;color:var(--red)}.diet-total-l{font-size:10px;color:var(--t2)}
+.gasto-card{background:var(--bg2);border:.5px solid var(--border);border-radius:14px;padding:15px;margin:10px 20px 0}
+.gasto-title{font-size:12px;font-weight:600;margin-bottom:12px}
+.gasto-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.gasto-field label{font-size:10px;color:var(--t2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.gasto-field select,.gasto-field input{width:100%;background:var(--bg3);border:.5px solid var(--border2);border-radius:8px;padding:8px 10px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none}
+.gasto-result{background:var(--red-dim);border:.5px solid var(--red-border);border-radius:10px;padding:12px;text-align:center}
+.gasto-kcal{font-family:var(--bebas);font-size:36px;color:var(--red);line-height:1}.gasto-sub{font-size:11px;color:var(--t2);margin-top:2px}
+/* PERFIL */
+.perfil-top{display:flex;flex-direction:column;align-items:center;padding:20px 20px 16px;gap:10px}
+.av-wrap{position:relative;cursor:pointer}
+.av{width:76px;height:76px;border-radius:50%;background:var(--bg3);border:2px solid var(--red-border);display:flex;align-items:center;justify-content:center;font-size:30px}
+.av-edit{position:absolute;bottom:0;right:0;width:22px;height:22px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.pname{font-family:var(--bebas);font-size:26px;letter-spacing:1px;display:flex;align-items:center;gap:7px}
+.badges{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.badge-i{font-size:20px;cursor:pointer;transition:transform .15s}.badge-i:hover{transform:scale(1.2)}.badge-i.locked{filter:grayscale(1);opacity:.3}
+.pmenu{padding:0 20px}
+.mi{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:.5px solid var(--border);cursor:pointer;transition:opacity .15s}
+.mi:last-child{border-bottom:none}.mi:hover{opacity:.7}
+.mileft{display:flex;align-items:center;gap:13px}
+.micon{width:34px;height:34px;border-radius:9px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px}
+.mlbl{font-size:13px;font-weight:400}.marr{color:var(--t3);font-size:16px}
+/* SUBPAGES */
+.subpage{display:none;flex-direction:column;overflow-y:auto;padding-bottom:calc(var(--nav)+8px)}
+.subpage.active{display:flex}
+.subpage::-webkit-scrollbar{display:none}
+.subpage-head{display:flex;align-items:center;gap:10px;padding:16px 20px 0;margin-bottom:14px}
+.back-btn{background:none;border:none;color:var(--text);cursor:pointer;padding:4px;display:flex;flex-shrink:0}
+/* ACHIEVEMENTS */
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.ach-card{background:var(--bg2);border:.5px solid var(--border);border-radius:14px;padding:14px;text-align:center}
+.ach-card.unlocked{border-color:var(--red-border);background:var(--red-dim)}
+.ach-icon{font-size:28px;margin-bottom:6px}.ach-icon.locked{filter:grayscale(1);opacity:.4}
+.ach-name{font-size:11px;font-weight:600;margin-bottom:3px}.ach-desc{font-size:10px;color:var(--t2);line-height:1.4}
+/* DATA */
+.data-section{padding:0 20px}
+.data-card{background:var(--bg2);border:.5px solid var(--border);border-radius:14px;padding:15px;margin-bottom:10px}
+.data-title{font-size:13px;font-weight:600;margin-bottom:4px}.data-sub{font-size:11px;color:var(--t2);margin-bottom:12px;line-height:1.6}
+/* INSTALL */
+.install-guide{padding:0 20px 20px}
+.os-tabs{display:flex;gap:8px;margin-bottom:20px}
+.ostab{flex:1;padding:10px;background:var(--bg3);border:none;border-radius:11px;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;text-align:center;transition:all .2s}
+.ostab.active{background:var(--text);color:var(--bg)}
+.ig-step{display:flex;gap:12px;margin-bottom:16px;align-items:flex-start}
+.ig-num{width:27px;height:27px;border-radius:50%;background:var(--red-dim);border:.5px solid var(--red-border);color:var(--red);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ig-text{font-size:13px;line-height:1.6;color:var(--t2)}.ig-text strong{color:var(--text)}
+.ig-icon-row{display:flex;align-items:center;gap:8px;background:var(--bg3);border-radius:10px;padding:9px 12px;margin-top:6px}
+.ig-icon-box{width:34px;height:34px;background:var(--bg4);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ig-icon-label{font-size:11px;color:var(--t2)}
+/* ORDER MODAL */
+.order-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--border)}
+.order-row:last-child{border-bottom:none}
+/* MODALS */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:300;display:none;align-items:flex-end;justify-content:center}
+.mov.open{display:flex}
+.modal{background:var(--bg2);border:.5px solid var(--border2);border-radius:22px 22px 0 0;padding:22px 20px 38px;width:100%;max-width:430px;animation:su .3s ease;max-height:85vh;overflow-y:auto}
+.modal::-webkit-scrollbar{display:none}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mhandle{width:34px;height:4px;background:var(--bg5);border-radius:2px;margin:0 auto 18px}
+.mtitle{font-family:var(--bebas);font-size:22px;letter-spacing:1px;margin-bottom:14px}
+.minput{width:100%;background:var(--bg3);border:.5px solid var(--border2);border-radius:11px;padding:13px 15px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;margin-bottom:10px;display:block}
+.minput:focus{border-color:var(--red-border)}.minput::placeholder{color:var(--t3)}
+.mselect{width:100%;background:var(--bg3);border:.5px solid var(--border2);border-radius:11px;padding:13px 15px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;margin-bottom:10px;display:block}
+.macts{display:flex;gap:9px;margin-top:3px}
+.mcanc{flex:1;padding:13px;background:var(--bg3);border:.5px solid var(--border2);border-radius:11px;color:var(--text);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer}
+.mconf{flex:2;padding:13px;background:var(--red);border:none;border-radius:11px;color:#fff;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer}
+.egrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:13px}
+.eopt{font-size:20px;padding:7px;border-radius:7px;cursor:pointer;text-align:center;background:none;border:none;transition:background .1s}.eopt:hover{background:var(--bg3)}.eopt.sel{background:var(--red-dim);border:.5px solid var(--red-border)}
+/* DROPDOWN */
+.dov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:none}.dov.open{display:block}
+.dmenu{position:fixed;z-index:201;background:var(--bg2);border:.5px solid var(--border2);border-radius:15px;overflow:hidden;min-width:210px}
+.ditem{display:flex;align-items:center;gap:11px;padding:14px 16px;font-size:13px;cursor:pointer;transition:background .1s;border-bottom:.5px solid var(--border);color:var(--text)}.ditem:last-child{border-bottom:none}.ditem:hover{background:var(--bg3)}.ditem.danger{color:var(--red)}
+/* CONFIRM */
+.cov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:400;display:none;align-items:center;justify-content:center;padding:20px}
+.cov.open{display:flex}
+.cbox{background:var(--bg2);border:.5px solid var(--border2);border-radius:18px;padding:24px 20px;width:100%;max-width:320px;text-align:center;animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.cicon{font-size:32px;margin-bottom:12px}.ctitle{font-size:16px;font-weight:600;margin-bottom:6px}.cmsg{font-size:13px;color:var(--t2);margin-bottom:20px;line-height:1.5}
+.cacts{display:flex;gap:10px}
+.ccanc{flex:1;padding:12px;background:var(--bg3);border:.5px solid var(--border2);border-radius:11px;color:var(--text);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer}
+.cok{flex:1;padding:12px;background:var(--red);border:none;border-radius:11px;color:#fff;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer}
+/* TOAST */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg2);border:.5px solid var(--border2);border-radius:12px;padding:12px 20px;font-size:13px;z-index:500;display:flex;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(0,0,0,.3);transition:transform .3s ease;white-space:nowrap;max-width:calc(100% - 40px)}
+.toast.show{transform:translateX(-50%) translateY(0)}.toast.ok{border-color:rgba(34,197,94,.4)}.toast.err{border-color:var(--red-border)}
+/* TIMER */
+.timer-ov{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:450;display:none;flex-direction:column;align-items:center;justify-content:center}
+.timer-ov.open{display:flex}
+.timer-d{font-family:var(--bebas);font-size:96px;letter-spacing:-2px;line-height:1}
+.timer-l{font-size:12px;color:var(--t2);letter-spacing:3px;text-transform:uppercase;margin-top:8px}
+.timer-acts{display:flex;gap:16px;margin-top:40px}
+.tbtn{padding:14px 28px;border:none;border-radius:14px;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer}
+.tbtn.p{background:var(--red);color:#fff}.tbtn.s{background:var(--bg3);color:var(--text)}
+/* WORKOUT ACTIVE */
+.wa-ov{position:fixed;inset:0;background:var(--bg);z-index:350;display:none;flex-direction:column;overflow-y:auto}
+.wa-ov.open{display:flex}
+.wa-head{padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between}
+.wa-title{font-family:var(--bebas);font-size:28px;letter-spacing:1px}
+.wa-ex{margin:10px 20px 0;background:var(--bg2);border:.5px solid var(--border);border-radius:14px;padding:14px}
+.wa-ex-name{font-size:14px;font-weight:600;margin-bottom:10px}
+.set-row{display:grid;grid-template-columns:24px 1fr 1fr 28px;gap:8px;align-items:center;margin-bottom:6px;font-size:12px;color:var(--t2)}
+.set-num{color:var(--t3);font-size:11px;text-align:center}
+.set-inp{background:var(--bg3);border:.5px solid var(--border2);border-radius:7px;padding:7px 8px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;width:100%;text-align:center}
+.set-chk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+.set-chk.done{background:var(--red);border-color:var(--red)}
+.set-chk.done::after{content:'';width:6px;height:4px;border:2px solid #fff;border-top:none;border-right:none;transform:rotate(-45deg);display:block}
+/* ONBOARDING */
+.ob-ov{position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:600;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px}
+.ob-ov.open{display:flex}
+.ob-logo{font-family:var(--bebas);font-size:52px;letter-spacing:4px;color:var(--text)}
+.ob-sub{font-size:14px;color:var(--t2);text-align:center;margin-top:8px;margin-bottom:28px;line-height:1.6}
+.ob-steps{display:flex;flex-direction:column;gap:14px;margin-bottom:28px;width:100%;max-width:310px}
+.ob-step{display:flex;align-items:center;gap:14px}
+.ob-icon{font-size:24px;width:40px;text-align:center}
+.ob-text{font-size:13px;line-height:1.5;color:var(--t2)}.ob-text strong{color:var(--text)}
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:600}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.screen.active>*{animation:fi .22s ease forwards}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app">
+
+<!-- HÁBITOS -->
+<div class="screen active" id="screen-habitos">
+ <div class="streak-wrap">
+ <div class="sc" id="streak-circle"><span class="sn" id="snum">0</span><span class="sl">dias</span></div>
+ <div class="sm" id="smsg">COMECE HOJE.</div>
+ <div class="sq" id="squote">"Disciplina é escolher entre o que quer agora e o que quer mais."</div>
+ <div class="streak-meta">
+ <div class="sstat"><div class="sstat-n" id="best-s">0</div><div class="sstat-l">Melhor</div></div>
+ <div class="sstat"><div class="sstat-n" id="total-d">0</div><div class="sstat-l">Dias completos</div></div>
+ </div>
+ </div>
+ <div class="tog"><button class="tb active" onclick="habView('hoje',this)">Hoje</button><button class="tb" onclick="habView('semana',this)">Semana</button></div>
+ <div id="hab-hoje">
+ <div class="sec-head"><span class="sec-title">Hábitos de Hoje</span>
+ <div style="display:flex;gap:6px">
+ <button class="ib" onclick="openOrdenar()" title="Ordenar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="15" y2="18"/></svg></button>
+ <button class="ib" id="hmb" onclick="openHabMenu(event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+ </div>
+ </div>
+ <div class="card" id="hlist"><div class="hadd" onclick="openAddH()"><div class="ac">+</div><span class="hal">Adicionar hábito</span></div></div>
+ <div class="medal" id="medal" style="display:none">
+ <div class="mrow"><div class="mleft"><span style="font-size:16px">🔥</span><div class="mlabel">Próxima: <span id="medalName">STARTER</span></div></div><span class="mdays" id="mdays">—</span></div>
+ <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+ </div>
+ <div id="hab-stats"></div>
+ </div>
+ <div id="hab-semana" style="display:none">
+ <div class="week-nav"><button class="wn-btn" onclick="shiftWeek(-1)">‹</button><span class="wn-title" id="wntitle"></span><button class="wn-btn" onclick="shiftWeek(1)">›</button></div>
+ <div class="week-grid" id="wgrid"></div>
+ <div class="perf-section"><div class="perf-title">Desempenho Semanal</div><div class="perf-bars" id="perfbars"></div></div>
+ </div>
+</div>
+
+<!-- TAREFAS -->
+<div class="screen" id="screen-tarefas">
+ <div class="ph"><div><div class="pt">Tarefas</div><div class="ps">Com prazo. Não contam no streak.</div></div><div style="display:flex;gap:6px;margin-top:6px"><button class="iact" onclick="clearDone()" title="Limpar concluídas"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button><button class="ract" onclick="openAddT()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div>
+ <div class="tog"><button class="tb active" onclick="tarView('hoje',this)">Hoje</button><button class="tb" onclick="tarView('semana',this)">Semana</button></div>
+ <div id="tar-hoje"><div class="empty" id="tempty"><div class="ei">📋</div><div class="et">Nenhuma tarefa para hoje.</div><button class="bp" onclick="openAddT()">+ Adicionar tarefa</button></div><div id="tlist" style="padding:0 20px;display:none"></div></div>
+ <div id="tar-semana" style="display:none">
+ <div class="week-nav" style="margin-top:10px"><button class="wn-btn" onclick="shiftTW(-1)">‹</button><span class="wn-title" id="twnav"></span><button class="wn-btn" onclick="shiftTW(1)">›</button></div>
+ <div class="cal-outer"><div class="cal-inner"><div class="cal-head" id="cal-head"></div><div class="cal-body" id="cal-body"></div></div></div>
+ </div>
+</div>
+
+<!-- METAS -->
+<div class="screen" id="screen-metas">
+ <div class="ph"><div><div class="pt">Metas</div><div class="ps">Seu alvo, seu prazo, seu progresso.</div></div><button class="pact" onclick="openAddM()">+ Nova meta</button></div>
+ <div class="iq">"O seu 'até lá' começa agora."</div>
+ <div class="tabs-seg"><button class="tseg active" onclick="metaTab('ativas',this)">Ativas</button><button class="tseg" onclick="metaTab('arquivadas',this)">Arquivadas</button></div>
+ <div class="empty" id="mempty"><div class="ei">🎯</div><div class="et">Nenhuma meta ainda.</div><button class="bp red" onclick="openAddM()">+ Criar primeira meta</button></div>
+ <div id="mlist" style="padding:0 20px 10px"></div>
+</div>
+
+<!-- TREINOS -->
+<div class="screen" id="screen-treinos">
+ <div class="ph"><div><div class="pt">Treinos</div></div><button class="ract" onclick="openAddTr()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+ <div class="ttabs"><button class="ttab active" onclick="trTab('t',this)">💪 Treinos</button><button class="ttab" onclick="trTab('d',this)">🥗 Dieta</button></div>
+ <div id="tr-t">
+ <div class="tacts"><button class="bs" style="flex:1" onclick="gerarTreino()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.92L12 17.77l-6.18 3.22L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Gerar treino</button><button class="bs" style="flex:1" onclick="shareWorkout()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Compartilhar</button></div>
+ <div id="tr-list"></div>
+ </div>
+ <div id="tr-d" style="display:none">
+ <div class="day-tabs" id="diet-days"></div>
+ <div class="diet-section" id="diet-content"></div>
+ <div class="gasto-card">
+ <div class="gasto-title">⚡ Gasto Calórico Estimado</div>
+ <div class="gasto-grid">
+ <div class="gasto-field"><label>Sexo</label><select id="g-sexo" onchange="calcGasto()"><option>Masculino</option><option>Feminino</option></select></div>
+ <div class="gasto-field"><label>Idade</label><input type="number" id="g-idade" value="25" min="10" max="100" onchange="calcGasto()"></div>
+ <div class="gasto-field"><label>Altura (cm)</label><input type="number" id="g-alt" value="175" min="100" max="250" onchange="calcGasto()"></div>
+ <div class="gasto-field"><label>Peso (kg)</label><input type="number" id="g-peso" value="70" min="30" max="300" onchange="calcGasto()"></div>
+ </div>
+ <div class="gasto-field" style="margin-bottom:10px"><label>Nível de atividade</label>
+ <select id="g-ativ" onchange="calcGasto()">
+ <option value="1.2">Sedentário (mínimo ou nenhum exercício)</option>
+ <option value="1.375">Leve (1–3 dias/semana)</option>
+ <option value="1.55" selected>Moderado (3–5 dias/semana)</option>
+ <option value="1.725">Intenso (6–7 dias/semana)</option>
+ <option value="1.9">Atleta (2× por dia)</option>
+ </select>
+ </div>
+ <div class="gasto-result"><div class="gasto-kcal" id="gkcal">1.850</div><div class="gasto-sub">kcal/dia estimado (TDEE)</div></div>
+ </div>
+ </div>
+</div>
+
+<!-- PERFIL -->
+<div class="screen" id="screen-perfil">
+ <div class="ph" style="padding-top:16px"><div class="pt">Perfil</div></div>
+ <div id="pmenu-main">
+ <div class="perfil-top">
+ <div class="av-wrap" onclick="editAvatar()"><div class="av" id="avatar">🐺</div><div class="av-edit"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div></div>
+ <div class="pname"><span id="pnome">Usuário</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="2" style="cursor:pointer" onclick="editNome()"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+ <div class="badges" id="badge-row"></div>
+ </div>
+ <div class="pmenu">
+ <div class="mi" onclick="showSub('conta-page')"><div class="mileft"><div class="micon">👤</div><span class="mlbl">Conta & Dados</span></div><span class="marr">›</span></div>
+ <div class="mi" onclick="showSub('premios-page')"><div class="mileft"><div class="micon">🏆</div><span class="mlbl">Conquistas</span></div><span class="marr">›</span></div>
+ <div class="mi" onclick="toggleTheme()"><div class="mileft"><div class="micon" id="theme-icon">🌙</div><span class="mlbl" id="theme-label">Tema Escuro</span></div><span class="marr">›</span></div>
+ <div class="mi" onclick="showSub('install-page')"><div class="mileft"><div class="micon">📲</div><span class="mlbl">Como instalar o app?</span></div><span class="marr">›</span></div>
+ <div class="mi" onclick="requestNotif()"><div class="mileft"><div class="micon">🔔</div><span class="mlbl">Ativar lembretes</span></div><span class="marr">›</span></div>
+ </div>
+ </div>
+ <!-- SUBPAGE CONTA -->
+ <div class="subpage" id="conta-page">
+ <div class="subpage-head"><button class="back-btn" onclick="hideSub('conta-page')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button><div class="pt" style="font-size:24px">Conta & Dados</div></div>
+ <div class="data-section">
+ <div class="data-card"><div class="data-title">📤 Exportar dados</div><div class="data-sub">Salve uma cópia de todos os seus hábitos, tarefas, metas e treinos em formato JSON.</div><button class="bs" style="width:100%;justify-content:center" onclick="exportData()">Baixar backup</button></div>
+ <div class="data-card"><div class="data-title">📥 Importar dados</div><div class="data-sub">Restaure seus dados a partir de um arquivo de backup Flowday (.json).</div><button class="bs" style="width:100%;justify-content:center" onclick="importData()">Carregar backup</button></div>
+ <div class="data-card"><div class="data-title" style="color:var(--red)">🗑️ Apagar tudo</div><div class="data-sub">Remove permanentemente todos os seus dados. Esta ação não pode ser desfeita.</div><button class="bs" style="width:100%;justify-content:center;border-color:var(--red-border);color:var(--red)" onclick="resetAll()">Apagar dados</button></div>
+ </div>
+ <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleImport(event)">
+ </div>
+ <!-- SUBPAGE PRÊMIOS -->
+ <div class="subpage" id="premios-page">
+ <div class="subpage-head"><button class="back-btn" onclick="hideSub('premios-page')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button><div class="pt" style="font-size:24px">Conquistas</div></div>
+ <div class="ach-grid" id="ach-grid" style="margin-top:4px"></div>
+ </div>
+ <!-- SUBPAGE INSTALL -->
+ <div class="subpage" id="install-page">
+ <div class="subpage-head"><button class="back-btn" onclick="hideSub('install-page')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button><div class="pt" style="font-size:24px">Instalar App</div></div>
+ <div class="install-guide">
+ <div class="os-tabs"><button class="ostab active" onclick="osTab('ios',this)">📱 iPhone (iOS)</button><button class="ostab" onclick="osTab('android',this)">🤖 Android</button></div>
+ <div id="ios-steps">
+ <div class="ig-step"><div class="ig-num">1</div><div class="ig-text">Abra o <strong>Safari</strong> no iPhone.<br><small style="color:var(--t3)">⚠️ Obrigatório usar Safari.</small></div></div>
+ <div class="ig-step"><div class="ig-num">2</div><div class="ig-text">Toque no ícone de <strong>Compartilhar</strong>.<div class="ig-icon-row"><div class="ig-icon-box">⬆️</div><div class="ig-icon-label">Quadrado com seta pra cima</div></div></div></div>
+ <div class="ig-step"><div class="ig-num">3</div><div class="ig-text">Role e toque em <strong>"Adicionar à Tela de Início"</strong>.<div class="ig-icon-row"><div class="ig-icon-box">➕</div><div class="ig-icon-label">Adicionar à Tela de Início</div></div></div></div>
+ <div class="ig-step"><div class="ig-num">4</div><div class="ig-text">Confirme o nome <strong>Flowday</strong> e toque em <strong>Adicionar</strong>.</div></div>
+ <div class="ig-step"><div class="ig-num">5</div><div class="ig-text">Pronto! O ícone aparece na tela inicial. ✅</div></div>
+ </div>
+ <div id="android-steps" style="display:none">
+ <div class="ig-step"><div class="ig-num">1</div><div class="ig-text">Abra o <strong>Google Chrome</strong>.</div></div>
+ <div class="ig-step"><div class="ig-num">2</div><div class="ig-text">Toque nos <strong>3 pontos</strong> no canto superior direito.<div class="ig-icon-row"><div class="ig-icon-box">⋮</div><div class="ig-icon-label">Menu (três pontos)</div></div></div></div>
+ <div class="ig-step"><div class="ig-num">3</div><div class="ig-text">Toque em <strong>"Adicionar à tela inicial"</strong>.<div class="ig-icon-row"><div class="ig-icon-box">📲</div><div class="ig-icon-label">Adicionar à tela inicial</div></div></div></div>
+ <div class="ig-step"><div class="ig-num">4</div><div class="ig-text">Toque em <strong>Adicionar</strong> para confirmar.</div></div>
+ <div class="ig-step"><div class="ig-num">5</div><div class="ig-text">O Flowday aparece na tela inicial como app nativo! ✅</div></div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- NAV -->
+<nav>
+ <button class="nb active" onclick="goTo('habitos',this)"><div class="ni"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span>Hábitos</span><div class="ndot"></div></button>
+ <button class="nb" onclick="goTo('tarefas',this)"><div class="ni"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div><span>Tarefas</span><div class="ndot"></div></button>
+ <button class="nb" onclick="goTo('metas',this)"><div class="ni"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><span>Metas</span><div class="ndot"></div></button>
+ <button class="nb" onclick="goTo('treinos',this)"><div class="ni"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18"/></svg></div><span>Treinos</span><div class="ndot"></div></button>
+ <button class="nb" onclick="goTo('perfil',this)"><div class="ni"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span>Perfil</span><div class="ndot"></div></button>
+</nav>
+</div>
+
+<!-- DROPDOWN -->
+<div class="dov" id="dov" onclick="closeDD()">
+ <div class="dmenu" id="dmenu">
+ <div class="ditem danger" onclick="closeDD();clearAllH()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>Remover todos os hábitos</div>
+ </div>
+</div>
+
+<!-- MODAL HÁBITO -->
+<div class="mov" id="mh"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle" id="mh-title">Novo Hábito</div><div class="egrid" id="egrid"></div><input class="minput" id="hi" placeholder="Nome do hábito..." maxlength="30"><input class="minput" id="hfr" placeholder="Frequência (ex: 4x por semana)"><div class="macts"><button class="mcanc" onclick="closeM('mh')">Cancelar</button><button class="mconf" id="mh-conf" onclick="saveH()">Adicionar</button></div></div></div>
+
+<!-- MODAL ORDENAR -->
+<div class="mov" id="m-order"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Ordenar Hábitos</div><div id="order-list" style="margin-bottom:14px"></div><div class="macts"><button class="mcanc" onclick="closeM('m-order')">Fechar</button></div></div></div>
+
+<!-- MODAL TAREFA -->
+<div class="mov" id="mt"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Nova Tarefa</div><input class="minput" id="ti" placeholder="Descrição da tarefa..."><input class="minput" id="th" type="time" style="color-scheme:dark"><input class="minput" id="td" type="date" style="color-scheme:dark"><div class="macts"><button class="mcanc" onclick="closeM('mt')">Cancelar</button><button class="mconf" onclick="addT()">Adicionar</button></div></div></div>
+
+<!-- MODAL META -->
+<div class="mov" id="mm"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Nova Meta</div><input class="minput" id="mi2" placeholder="Qual é sua meta?"><input class="minput" id="mp" placeholder="Prazo (ex: Junho 2025)"><div class="macts"><button class="mcanc" onclick="closeM('mm')">Cancelar</button><button class="mconf" onclick="addM()">Criar meta</button></div></div></div>
+
+<!-- MODAL TREINO -->
+<div class="mov" id="mtr"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Novo Treino</div><input class="minput" id="tri" placeholder="Nome do treino (ex: Treino D)"><div class="macts"><button class="mcanc" onclick="closeM('mtr')">Cancelar</button><button class="mconf" onclick="addTr()">Criar</button></div></div></div>
+
+<!-- MODAL EXERCÍCIO -->
+<div class="mov" id="m-ex"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Adicionar Exercício</div><input class="minput" id="ex-name" placeholder="Nome do exercício..."><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"><input class="minput" id="ex-sets" placeholder="Séries" type="number" min="1" style="margin:0"><input class="minput" id="ex-reps" placeholder="Reps" type="number" min="1" style="margin:0"><input class="minput" id="ex-weight" placeholder="Peso(kg)" type="number" min="0" style="margin:0"></div><div class="macts"><button class="mcanc" onclick="closeM('m-ex')">Cancelar</button><button class="mconf" onclick="addExercise()">Adicionar</button></div></div></div>
+
+<!-- MODAL REFEIÇÃO -->
+<div class="mov" id="m-meal"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Adicionar Refeição</div><input class="minput" id="meal-name" placeholder="Ex: Almoço, Café da manhã..."><input class="minput" id="meal-kcal" placeholder="Calorias (kcal)" type="number" min="0"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"><input class="minput" id="meal-prot" placeholder="Prot(g)" type="number" min="0" style="margin:0"><input class="minput" id="meal-carbs" placeholder="Carbs(g)" type="number" min="0" style="margin:0"><input class="minput" id="meal-fat" placeholder="Gord(g)" type="number" min="0" style="margin:0"></div><div class="macts"><button class="mcanc" onclick="closeM('m-meal')">Cancelar</button><button class="mconf" onclick="addMeal()">Adicionar</button></div></div></div>
+
+<!-- MODAL AVATAR -->
+<div class="mov" id="m-avatar"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Escolher Avatar</div><div class="egrid" id="avatar-grid" style="grid-template-columns:repeat(6,1fr)"></div><div class="macts"><button class="mcanc" onclick="closeM('m-avatar')">Cancelar</button><button class="mconf" onclick="saveAvatar()">Confirmar</button></div></div></div>
+
+<!-- MODAL NOME -->
+<div class="mov" id="m-nome"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Editar Nome</div><input class="minput" id="nome-input" placeholder="Seu nome..." maxlength="20"><div class="macts"><button class="mcanc" onclick="closeM('m-nome')">Cancelar</button><button class="mconf" onclick="saveNome()">Salvar</button></div></div></div>
+
+<!-- MODAL GERAR TREINO -->
+<div class="mov" id="m-gerar"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Gerar Treino</div><p style="font-size:13px;color:var(--t2);margin-bottom:14px;line-height:1.6">Configure seu perfil e gere um plano personalizado.</p>
+<select class="mselect" id="gen-obj"><option value="hipertrofia">💪 Hipertrofia</option><option value="forca">🏋️ Força</option><option value="emagrecimento">🔥 Emagrecimento</option><option value="resistencia">🏃 Resistência</option></select>
+<select class="mselect" id="gen-nivel"><option value="iniciante">Iniciante</option><option value="intermediario">Intermediário</option><option value="avancado">Avançado</option></select>
+<select class="mselect" id="gen-dias"><option value="3">3 dias/semana</option><option value="4">4 dias/semana</option><option value="5">5 dias/semana</option></select>
+<div class="macts"><button class="mcanc" onclick="closeM('m-gerar')">Cancelar</button><button class="mconf" onclick="confirmarGerar()">🤖 Gerar</button></div></div></div>
+
+<!-- CONFIRM -->
+<div class="cov" id="cov"><div class="cbox"><div class="cicon" id="cicon">⚠️</div><div class="ctitle" id="ctitle">Tem certeza?</div><div class="cmsg" id="cmsg">Esta ação não pode ser desfeita.</div><div class="cacts"><button class="ccanc" onclick="confirmRes(false)">Cancelar</button><button class="cok" id="cok" onclick="confirmRes(true)">Confirmar</button></div></div></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- TIMER -->
+<div class="timer-ov" id="timer-ov"><div class="timer-d" id="timer-d">01:30</div><div class="timer-l">Descanso entre séries</div><div class="timer-acts"><button class="tbtn p" onclick="toggleTimer()"><span id="tbtnl">⏸ Pausar</span></button><button class="tbtn s" onclick="closeTimer()">Fechar</button></div></div>
+
+<!-- WORKOUT ACTIVE -->
+<div class="wa-ov" id="wa-ov">
+ <div class="wa-head"><div class="wa-title" id="wa-title">Treino A</div><button class="ib" onclick="endWorkout()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+ <div id="wa-exs"></div>
+ <div style="padding:16px 20px 40px"><button class="btn-ini" style="background:var(--red);color:#fff;margin-top:0" onclick="endWorkout()">✅ Finalizar Treino</button></div>
+</div>
+
+<!-- ONBOARDING -->
+<div class="ob-ov" id="ob-ov">
+ <div class="ob-logo">FLOWDAY</div>
+ <div class="ob-sub">Seu app de performance pessoal.<br>Hábitos, tarefas, metas e treinos — tudo em um lugar.</div>
+ <div class="ob-steps">
+ <div class="ob-step"><div class="ob-icon">🔥</div><div class="ob-text"><strong>Streak diário</strong><br>Marque todos os hábitos todo dia e mantenha a sequência.</div></div>
+ <div class="ob-step"><div class="ob-icon">🎯</div><div class="ob-text"><strong>Metas com prazo</strong><br>Defina alvos e acompanhe o progresso com um slider.</div></div>
+ <div class="ob-step"><div class="ob-icon">💪</div><div class="ob-text"><strong>Treinos & dieta</strong><br>Monte treinos, registre refeições e calcule seu gasto calórico.</div></div>
+ </div>
+ <button class="bp red" style="width:100%;max-width:310px;justify-content:center;font-size:15px;padding:16px" onclick="finishOnboard()">Começar agora →</button>
+</div>
+
+<script>
+// ============================================================
+// STATE v2 – versioned, migrates from old keys
+// ============================================================
+const VER = 2;
+const mkState = () => ({
+ version: VER,
+ habits: [],
+ tasks: [],
+ goals: [],
+ workouts: [
+ {id:1,name:'Treino A',exercises:[]},
+ {id:2,name:'Treino B',exercises:[]},
+ {id:3,name:'Treino C',exercises:[]}
+ ],
+ diet: {},
+ streak: 0,
+ bestStreak: 0,
+ totalDays: 0,
+ lastStreakDate: null,
+ lastResetDate: null,
+ quoteIdx: 0,
+ quoteDate: null,
+ profile: {name:'Usuário', avatar:'🐺'},
+ theme: 'dark',
+ achievements: [],
+ onboarded: false
+});
+
+let S = mkState();
+
+function loadState() {
+ try {
+ const raw = localStorage.getItem('fd2');
+ if (raw) {
+ const p = JSON.parse(raw);
+ if (p.version === VER) { S = {...mkState(), ...p}; return; }
+ }
+ // migrate from v1
+ const oh = localStorage.getItem('fd-h');
+ const ot = localStorage.getItem('fd-t');
+ const om = localStorage.getItem('fd-m');
+ const otr = localStorage.getItem('fd-tr');
+ const os = localStorage.getItem('fd-s');
+ const on = localStorage.getItem('fd-nome');
+ const oa = localStorage.getItem('fd-av');
+ if (oh) try { S.habits = JSON.parse(oh).map(h=>({...h,doneOn:h.doneOn||{}})); } catch(e){}
+ if (ot) try { S.tasks = JSON.parse(ot); } catch(e){}
+ if (om) try { S.goals = JSON.parse(om).map(m=>({...m,arch:m.arch||false})); } catch(e){}
+ if (otr) try { S.workouts = JSON.parse(otr).map(w=>({...w,exercises:w.ex||w.exercises||[]})); } catch(e){}
+ if (os) S.streak = parseInt(os)||0;
+ if (on) S.profile.name = on;
+ if (oa) S.profile.avatar = oa;
+ } catch(e) { S = mkState(); }
+}
+
+function save() { localStorage.setItem('fd2', JSON.stringify(S)); }
+
+// ============================================================
+// DATE UTILS
+// ============================================================
+const TODAY = () => new Date().toDateString();
+const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MN = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const DKEYS = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const DNAMES = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+
+function getWeek(off) {
+ // Week starts Monday
+ const n = new Date();
+ const dow = n.getDay(); // 0=Sun
+ const diff = dow === 0 ? -6 : 1 - dow;
+ const mon = new
